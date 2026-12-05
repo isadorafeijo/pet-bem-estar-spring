@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Bem-Estar - Atendimentos</title>
+    <link rel="stylesheet" th:href="@{/css/petshop.css}">
+</head>
+<body>
+
+<header class="cabecalho">
+    <a th:href="@{/paginas/tutores}">
+        <img th:src="@{/img/logo.jpg}" alt="Pet Bem-Estar" class="logo">
+    </a>
+    <div class="usuario" th:if="${session.usuarioLogado}">
+        Usuário: <span th:text="${session.usuarioLogado.nomeUsuario}">maria</span>
+        <a th:href="@{/sair}">Sair</a>
+    </div>
+</header>
+
+<main class="container">
+    <h1>Atendimentos</h1>
+    <p class="subtitulo">Banho, tosa e consulta veterinária</p>
+
+    <div class="mensagem" th:if="${mensagem}" th:text="${mensagem}"></div>
+    <div class="mensagens-erro" th:if="${erro}" th:text="${erro}"></div>
+
+    <a th:href="@{/paginas/atendimentos/novo}" class="botao">+ Marcar atendimento</a>
+    <a th:href="@{/paginas/tutores}" class="botao">Clientes</a>
+    <a th:href="@{/paginas/pets}" class="botao">Animais</a>
+
+    <div class="vazio" th:if="${#lists.isEmpty(atendimentos)}">Nenhum atendimento marcado.</div>
+
+    <table th:if="${not #lists.isEmpty(atendimentos)}">
+        <thead>
+            <tr>
+                <th>Data e hora</th>
+                <th>Bicho</th>
+                <th>Serviço</th>
+                <th>Valor</th>
+                <th>Situação</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="a : ${atendimentos}">
+                <td th:text="${#temporals.format(a.dataHora, 'dd/MM/yyyy HH:mm')}"></td>
+                <td th:text="${a.pet.nome}"></td>
+                <td th:text="${a.tipoServico}"></td>
+                <td th:text="${'R$ ' + #numbers.formatDecimal(a.valor, 1, 'POINT', 2, 'COMMA')}"></td>
+                <td th:text="${a.situacao}"></td>
+                <td>
+                    <div class="acoes">
+                        <a th:href="@{/paginas/atendimentos/editar/{id}(id=${a.id})}" class="btn btn-editar">Editar</a>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

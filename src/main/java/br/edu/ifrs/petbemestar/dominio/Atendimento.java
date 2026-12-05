@@ -1,8 +1,9 @@
 package br.edu.ifrs.petbemestar.dominio;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -13,6 +14,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 @Entity
 public class Atendimento {
@@ -21,24 +23,30 @@ public class Atendimento {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
-	@NotNull
+	@NotNull(message = "Informe a data e a hora!")
+	@DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
 	private LocalDateTime dataHora;
 
-	@NotNull
+	@NotNull(message = "Informe o tipo de serviço")
 	@Enumerated(EnumType.STRING)
 	private TipoServico tipoServico;
 
+	@NotNull(message = "Informe o valor.")
+	@Positive(message = "O valor deve ser maior que zero.")
+	private BigDecimal valor;
+	
+	@NotNull(message = "Informe a situação")
 	@NotNull
 	@Enumerated(EnumType.STRING)
 	private SituacaoAgendamento situacao;
 
-	@NotNull
+	@NotNull(message = "Selecione o bicho.")
 	@ManyToOne(optional = false)
 	@JoinColumn(name = "pet_id", nullable = false)
-	@JsonIgnore
 	private Pet pet;
 
 	public Atendimento() {
+		this.situacao = SituacaoAgendamento.MARCADO;  //todo atendimento novo já recebe o marcado
 	}
 
 	public Atendimento(LocalDateTime dataHora, TipoServico tipoServico) {
@@ -69,6 +77,14 @@ public class Atendimento {
 
 	public void setTipoServico(TipoServico tipoServico) {
 		this.tipoServico = tipoServico;
+	}
+
+	public BigDecimal getValor() {
+		return valor;
+	}
+
+	public void setValor(BigDecimal valor) {
+		this.valor = valor;
 	}
 
 	public SituacaoAgendamento getSituacao() {

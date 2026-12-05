@@ -1,0 +1,106 @@
+package br.edu.ifrs.petbemestar.web;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import br.edu.ifrs.petbemestar.dominio.Atendimento;
+import br.edu.ifrs.petbemestar.dominio.Pet;
+import br.edu.ifrs.petbemestar.dominio.SituacaoAgendamento;
+import br.edu.ifrs.petbemestar.dominio.TipoServico;
+import br.edu.ifrs.petbemestar.service.AtendimentoService;
+import br.edu.ifrs.petbemestar.service.PetService;
+import jakarta.validation.Valid;
+
+@Controller
+@RequestMapping("/paginas/atendimentos")
+public class AtendimentoPaginaController {
+
+	private final AtendimentoService service;
+	private final PetService petService;
+
+	public AtendimentoPaginaController(AtendimentoService service, PetService petService) {
+		this.service = service;
+		this.petService = petService;
+	}
+
+	private void carregarOpcoes(Model model) {
+		model.addAttribute("pets", petService.listarTodos());
+		model.addAttribute("tipos", TipoServico.values());
+		model.addAttribute("situacoes", SituacaoAgendamento.values());
+	}
+
+	private boolean validarPet(Atendimento atendimento, BindingResult resultado) {
+		if (atendimento.getPet() == null || atendimento.getPet().getId() == null) {
+			resultado.rejectValue("pet", "pet.obrigatorio", "Selecione o bicho.");
+			return false;
+		}
+		Pet pet = petService.buscarPorId(atendimento.getPet().getId());
+		if (pet == null) {
+			resultado.rejectValue("pet", "pet.invalido", "O bicho selecionado não foi encontrado.");
+			return false;
+		}
+		atendimento.setPet(pet);
+		return true;
+	}
+
+	@GetMapping
+	public String listar(Model model) {
+		model.addAttribute("atendimentos", service.listarTodos());
+		return "atendimentos/lista";
+	}
+
+	@GetMapping("/novo")
+	public String novo(Model model) {
+		model.addAttribute("atendimento", new Atendimento());
+		carregarOpcoes(model);
+		return "atendimentos/formulario";
+	}
+
+	@PostMapping("/novo")
+	public String cadastrar(@Valid @ModelAttribute("atendimento") Atendimento atendimento,
+			BindingResult resultado, Model model) {
+		if (!resultado.hasErrors()) {
+			validarPet(atendimento, resultado);
+		}
+		if (resultado.hasErrors()) {
+			carregarOpcoes(model);
+			return "atendimentos/formulario";
+		}
+		service.salvar(atendimento);
+		return "redirect:/paginas/atendimentos";
+	}
+
+	@GetMapping("/editar/{id}")
+	public String editar(@PathVariable Long id, Model model) {
+		Atendimento atendimento = service.buscarPorId(id);
+		if (atendimento == null) {
+			return "redirect:/paginas/atendimentos";
+		}
+		model.addAttribute("atendimento", atendimento);
+		carregarOpcoes(model);
+		return "atendimentos/formulario";
+	}
+
+	@PostMapping("/editar/{id}")
+	public String atualizar(@PathVariable Long id, @Valid @ModelAttribute("atendimento") Atendimento atendimento,
+			BindingResult resultado, Model model) {
+		if (service.buscarPorId(id) == null) {
+			return "redirect:/paginas/atendimentos";
+		}
+		if (!resultado.hasErrors()) {
+			validarPet(atendimento, resultado);
+		}
+		if (resultado.hasErrors()) {
+			carregarOpcoes(model);
+			return "atendimentos/formulario";
+		}
+		service.atualizar(id, atendimento);
+		return "redirect:/paginas/atendimentos";
+	}
+}

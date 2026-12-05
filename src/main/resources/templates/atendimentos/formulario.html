@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Bem-Estar - Atendimento</title>
+    <link rel="stylesheet" th:href="@{/css/petshop.css}">
+</head>
+<body>
+
+<header class="cabecalho">
+    <a th:href="@{/paginas/tutores}">
+        <img th:src="@{/img/logo.jpg}" alt="Pet Bem-Estar" class="logo">
+    </a>
+    <div class="usuario" th:if="${session.usuarioLogado}">
+        Usuário: <span th:text="${session.usuarioLogado.nomeUsuario}">maria</span>
+        <a th:href="@{/sair}">Sair</a>
+    </div>
+</header>
+
+<main class="container">
+    <h1 th:text="${atendimento.id == null ? 'Marcar atendimento' : 'Editar atendimento'}">Marcar atendimento</h1>
+
+    <form th:object="${atendimento}"
+          th:action="${atendimento.id == null ? '/paginas/atendimentos/novo' : '/paginas/atendimentos/editar/' + atendimento.id}"
+          method="post">
+
+        <input type="hidden" th:field="*{id}">
+
+        <div class="campo">
+            <label for="pet">Bicho:</label>
+            <select id="pet" th:field="*{pet.id}">
+                <option value="">Selecione o bicho</option>
+                <option th:each="p : ${pets}" th:value="${p.id}"
+                        th:text="${p.nome + ' (' + p.tutor.nome + ')'}"></option>
+            </select>
+            <span class="erro-campo" th:if="${#fields.hasErrors('pet')}" th:errors="*{pet}"></span>
+        </div>
+
+        <div class="campo">
+            <label for="tipoServico">Serviço:</label>
+            <select id="tipoServico" th:field="*{tipoServico}">
+                <option value="">Selecione o serviço</option>
+                <option th:each="t : ${tipos}" th:value="${t}" th:text="${t}"></option>
+            </select>
+            <span class="erro-campo" th:if="${#fields.hasErrors('tipoServico')}" th:errors="*{tipoServico}"></span>
+        </div>
+
+        <div class="campo">
+            <label for="dataHora">Data e hora:</label>
+            <input type="datetime-local" id="dataHora" th:field="*{dataHora}">
+            <span class="erro-campo" th:if="${#fields.hasErrors('dataHora')}" th:errors="*{dataHora}"></span>
+        </div>
+
+        <div class="campo">
+            <label for="valor">Valor (R$):</label>
+            <input type="number" id="valor" th:field="*{valor}" step="0.01" min="0" placeholder="0,00">
+            <span class="erro-campo" th:if="${#fields.hasErrors('valor')}" th:errors="*{valor}"></span>
+        </div>
+
+        <div class="campo" th:if="${atendimento.id != null}">
+            <label for="situacao">Situação:</label>
+            <select id="situacao" th:field="*{situacao}">
+                <option th:each="s : ${situacoes}" th:value="${s}" th:text="${s}"></option>
+            </select>
+            <span class="erro-campo" th:if="${#fields.hasErrors('situacao')}" th:errors="*{situacao}"></span>
+        </div>
+
+        <div class="botoes-formulario">
+            <button type="submit" class="btn btn-principal"
+                    th:text="${atendimento.id == null ? 'Marcar' : 'Salvar alterações'}">Salvar</button>
+            <a th:href="@{/paginas/atendimentos}" class="btn btn-secundario">Cancelar</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>
