@@ -13,7 +13,7 @@ O banco é criado automaticamente na primeira execução (`createDatabaseIfNotEx
 ## Como executar
 
 1. Ligue o servidor MySQL na porta 3306.
-2. No terminal, na raiz do projeto, execute: `./mvnw spring-boot:run` (ou `.\mvnw.cmd spring-boot:run` no Windows). Também é possível rodar a classe `PetBemEstarSpringApplication` pela IDE.
+2. No terminal, na raiz do projeto roda a classe `PetBemEstarSpringApplication` pela IDE.
 3. Acesse `http://localhost:8080/cadastro` e crie um usuário (na primeira execução não existe nenhum).
 4. Acesse `http://localhost:8080/login` e entre com o usuário criado.
 
@@ -43,6 +43,28 @@ A regra agora é conferida **antes** de o banco ser acionado. O `TutorService.re
 *"Este cliente não pode ser removido porque ainda tem animais cadastrados. Remova ou transfira os animais antes."*
 
 O controller captura essa exceção e mostra a frase na lista de clientes. O cliente continua cadastrado e a ficha dos bichos é preservada. A chave estrangeira do banco continua existindo como proteção final, mas o erro do banco deixa de chegar à tela.
+
+## N3: o que foi feito
+
+1. **Os atendimentos**: marcar um atendimento escolhendo o bicho (select), o tipo de serviço (enum, em select), a data, a hora e o valor. Listagem com o nome do bicho, edição e mudança de situação (marcado, realizado, desmarcado, faltou). Validação com mensagem ao lado do campo, tudo passando pelo `AtendimentoService`. Páginas em `/paginas/atendimentos`.
+2. **As regras de horário**, no `AtendimentoService`, com a mesma `RegraDeNegocioException` da N2:
+   - não pode haver dois atendimentos no mesmo dia e horário, a não ser que o outro esteja desmarcado (o horário de um atendimento desmarcado volta a ficar livre);
+   - consulta veterinária só pode ser marcada às terças, quintas e sábados.
+
+   O aviso aparece na página sem perder o que foi digitado, no cadastro e na edição.
+3. **O histórico do bicho e o faturamento do mês**:
+   - na lista de bichos, o nome leva a `/paginas/pets/historico/{id}`, com os atendimentos do mais recente para o mais antigo (`AtendimentoDAO.listarPorPet`, JPQL com `ORDER BY ... DESC`);
+   - `/paginas/atendimentos/faturamento` mostra quanto entrou no mês atual, somando só os atendimentos **realizados** (`AtendimentoDAO.somarRealizadosEntre`, JPQL com `SUM`). Desmarcados e faltas não entram.
+4. **Funcionalidade extra**: alerta de cuidados ao iniciar o atendimento (descrita abaixo).
+5. **Navegação**: menu de botões (Clientes, Animais, Atendimentos e Faturamento do mês) em todas as páginas internas, e botões de voltar nas telas de detalhe e formulário.
+
+## Funcionalidade extra: alerta de cuidados ao iniciar o atendimento
+
+**O que faz:** cada bicho tem um campo opcional de **observações** (alergias, medo de secador, "morde na tosa"). Na lista de atendimentos, os atendimentos marcados têm o botão **Iniciar**. Ao clicar, o sistema mostra um alerta em destaque com as observações do bicho, e a Marlene só inicia o atendimento apertando o botão **"Li o alerta e iniciar atendimento"**, que confirma a leitura. O atendimento passa da situação `MARCADO` para `EM_ATENDIMENTO`. Bichos que têm observações aparecem com o selo ⚠ na lista de atendimentos, e as observações também aparecem na ficha do cliente e no histórico do bicho.
+
+**Como funciona:** a regra fica em `AtendimentoService.iniciar`, e não só na tela. Se o atendimento não está marcado, ou se o bicho tem observações e a confirmação de leitura não veio, o serviço lança `RegraDeNegocioException`. Assim, mesmo que alguém contorne a página, o sistema barra.
+
+**Por que ajuda a Marlene:** o cuidado deixa de ficar escondido na ficha do bicho e aparece na hora em que alguém vai pegar o animal no colo, que é quando ele importa. Isso evita acidentes e mordidas no banho e na tosa, e protege bichos com alergia ou medo.
 
 ## Tecnologias Utilizadas
 
