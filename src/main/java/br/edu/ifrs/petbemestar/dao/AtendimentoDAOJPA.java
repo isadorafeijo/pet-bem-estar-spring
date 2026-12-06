@@ -1,10 +1,12 @@
 package br.edu.ifrs.petbemestar.dao;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.stereotype.Repository;
 
 import br.edu.ifrs.petbemestar.dominio.Atendimento;
+import br.edu.ifrs.petbemestar.dominio.SituacaoAgendamento;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
@@ -44,5 +46,15 @@ public class AtendimentoDAOJPA implements AtendimentoDAO {
 		existente.setValor(dados.getValor());
 		existente.setSituacao(dados.getSituacao());
 		return em.merge(existente);
+	}
+	
+	@Override
+	public List<Atendimento> listarOcupados(LocalDateTime dataHora) {
+		return em.createQuery(
+				"SELECT a FROM Atendimento a WHERE a.dataHora = :dataHora AND a.situacao <> :desmarcado",
+				Atendimento.class)
+				.setParameter("dataHora", dataHora)
+				.setParameter("desmarcado", SituacaoAgendamento.DESMARCADO)  //aqui ele ignora o desmarcado, assim deixando o horario livre
+				.getResultList();
 	}
 }

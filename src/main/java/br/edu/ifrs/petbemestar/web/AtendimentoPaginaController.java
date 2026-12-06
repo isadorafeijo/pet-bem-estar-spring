@@ -15,6 +15,7 @@ import br.edu.ifrs.petbemestar.dominio.SituacaoAgendamento;
 import br.edu.ifrs.petbemestar.dominio.TipoServico;
 import br.edu.ifrs.petbemestar.service.AtendimentoService;
 import br.edu.ifrs.petbemestar.service.PetService;
+import br.edu.ifrs.petbemestar.service.RegraDeNegocioException;
 import jakarta.validation.Valid;
 
 @Controller
@@ -72,8 +73,14 @@ public class AtendimentoPaginaController {
 			carregarOpcoes(model);
 			return "atendimentos/formulario";
 		}
-		service.salvar(atendimento);
-		return "redirect:/paginas/atendimentos";
+		try {
+			service.salvar(atendimento);
+			return "redirect:/paginas/atendimentos";
+		} catch (RegraDeNegocioException e) {
+			model.addAttribute("erro", e.getMessage());
+			carregarOpcoes(model);
+			return "atendimentos/formulario";
+		}
 	}
 
 	@GetMapping("/editar/{id}")
@@ -100,7 +107,13 @@ public class AtendimentoPaginaController {
 			carregarOpcoes(model);
 			return "atendimentos/formulario";
 		}
-		service.atualizar(id, atendimento);
-		return "redirect:/paginas/atendimentos";
+		try {
+			service.atualizar(id, atendimento);
+			return "redirect:/paginas/atendimentos";
+		} catch (RegraDeNegocioException e) {
+			model.addAttribute("erro", e.getMessage());
+			carregarOpcoes(model);
+			return "atendimentos/formulario";
+		}
 	}
 }
