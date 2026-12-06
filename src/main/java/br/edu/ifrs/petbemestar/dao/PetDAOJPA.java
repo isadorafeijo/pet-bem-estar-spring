@@ -41,6 +41,7 @@ public class PetDAOJPA implements PetDAO {
 		existente.setTutor(dados.getTutor());
 		existente.setEspecie(dados.getEspecie());
 		existente.setPorte(dados.getPorte());
+		existente.setObservacoes(dados.getObservacoes());
 		return em.merge(existente);
 	}
 

@@ -80,4 +80,20 @@ public class AtendimentoService {
 		return total == null ? BigDecimal.ZERO : total;
 	}
 	
+	public void iniciar(Long id, boolean confirmouLeitura) {  //Aqui ele verifica se as observações foram lidas antes de iniciar o atendimento do pet
+		Atendimento atendimento = dao.buscarPorId(id);
+		if (atendimento == null) {
+			throw new RegraDeNegocioException("Atendimento não encontrado.");
+		}
+		if (atendimento.getSituacao() != SituacaoAgendamento.MARCADO) {
+			throw new RegraDeNegocioException("Só é possível iniciar um atendimento que está marcado.");
+		}
+		if (atendimento.getPet().temObservacoes() && !confirmouLeitura) {
+			throw new RegraDeNegocioException(
+					"Confirme que leu as observações do bicho antes de iniciar o atendimento.");
+		}
+		atendimento.setSituacao(SituacaoAgendamento.EM_ATENDIMENTO);
+		dao.atualizar(id, atendimento);
+	}
+	
 }

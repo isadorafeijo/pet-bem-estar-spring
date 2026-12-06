@@ -228,3 +228,33 @@ tr:nth-child(even) td {
 	font-weight: bold;
 	color: var(--verde);
 }
+
+.alerta {
+	margin: 16px 0;
+	padding: 16px 18px;
+	background: var(--laranja-claro);
+	border: 2px solid var(--laranja);
+	border-left-width: 10px;
+	border-radius: 8px;
+}
+
+.alerta h2 {
+	margin: 0 0 8px 0;
+	color: #b45a1c;
+}
+
+.alerta p {
+	margin: 0;
+	font-size: 1.1rem;
+}
+
+.campo textarea {
+	width: 100%;
+	max-width: 420px;
+	padding: 8px;
+	border: 1px solid var(--borda);
+	border-radius: 6px;
+	font-family: inherit;
+	font-size: 1rem;
+	color: var(--letras);
+}

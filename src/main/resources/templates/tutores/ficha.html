@@ -35,18 +35,20 @@
     <p class="vazio" th:if="${pets.isEmpty()}">Nenhum animal cadastrado para este cliente.</p>
 
     <table th:if="${!pets.isEmpty()}">
-        <thead>
-            <tr>
-                <th>Nome</th>
-                <th>Espécie</th>
-                <th>Porte</th>
-            </tr>
-        </thead>
+		<thead>
+		    <tr>
+		        <th>Nome</th>
+		        <th>Espécie</th>
+		        <th>Porte</th>
+		        <th>Observações</th>
+		    </tr>
+		</thead>
         <tbody>
             <tr th:each="pet : ${pets}">
                 <td th:text="${pet.nome}">Nome</td>
                 <td th:text="${pet.especie}">Espécie</td>
                 <td th:text="${pet.porte}">Porte</td>
+				<td th:text="${pet.observacoes}">Observações</td>
             </tr>
         </tbody>
     </table>

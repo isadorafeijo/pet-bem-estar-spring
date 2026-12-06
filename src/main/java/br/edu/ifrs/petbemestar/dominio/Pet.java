@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -16,6 +17,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 @Entity
 public class Pet {
@@ -40,6 +42,10 @@ public class Pet {
 	@Enumerated(EnumType.STRING)
 	private Porte porte;
 
+	@Size(max = 500, message = "As observações podem ter no máximo 500 caracteres.")
+	@Column(length = 500)
+	private String observacoes; // metodo extra para ser mais cuidadoso no atendimento, NÃO É OBRIGATÓRIO!
+	
 	@JsonIgnore
 	@OneToMany(mappedBy = "pet")
 	private List<Atendimento> atendimentos = new ArrayList<>();
@@ -98,5 +104,17 @@ public class Pet {
 	public void adicionarAtendimento(Atendimento atendimento) {
 		atendimentos.add(atendimento);
 		atendimento.setPet(this);
+	}
+	
+	public String getObservacoes() {
+		return observacoes;
+	}
+
+	public void setObservacoes(String observacoes) {
+		this.observacoes = observacoes;
+	}
+
+	public boolean temObservacoes() {
+		return observacoes != null && !observacoes.isBlank();
 	}
 }

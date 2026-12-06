@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import br.edu.ifrs.petbemestar.dominio.Atendimento;
 import br.edu.ifrs.petbemestar.dominio.Pet;
@@ -124,5 +126,33 @@ public class AtendimentoPaginaController {
 		model.addAttribute("total", service.faturamentoDoMes());
 		model.addAttribute("hoje", LocalDate.now());
 		return "atendimentos/faturamento";
+	}
+	
+	@GetMapping("/iniciar/{id}")
+	public String telaIniciar(@PathVariable Long id, Model model) {
+		Atendimento atendimento = service.buscarPorId(id);
+		if (atendimento == null) {
+			return "redirect:/paginas/atendimentos";
+		}
+		model.addAttribute("atendimento", atendimento);
+		return "atendimentos/iniciar";
+	}
+
+	@PostMapping("/iniciar/{id}")
+	public String iniciar(@PathVariable Long id, @RequestParam(defaultValue = "false") boolean confirmouLeitura, RedirectAttributes atributos, Model model) {
+		try {
+			service.iniciar(id, confirmouLeitura);
+			atributos.addFlashAttribute("mensagem", "Atendimento iniciado.");
+			return "redirect:/paginas/atendimentos";
+		} catch (RegraDeNegocioException e) {
+			Atendimento atendimento = service.buscarPorId(id);
+			if (atendimento == null) {
+				atributos.addFlashAttribute("erro", e.getMessage());
+				return "redirect:/paginas/atendimentos";
+			}
+			model.addAttribute("atendimento", atendimento);
+			model.addAttribute("erro", e.getMessage());
+			return "atendimentos/iniciar";
+		}
 	}
 }

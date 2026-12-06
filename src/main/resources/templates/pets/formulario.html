@@ -71,6 +71,12 @@
             </select>
         </div>
 
+		<div class="campo">
+		    <label for="observacoes">Observações (cuidados, alergias, medos):</label>
+		    <textarea id="observacoes" th:field="*{observacoes}" rows="3" maxlength="500"></textarea>
+		    <span class="erro-campo" th:if="${#fields.hasErrors('observacoes')}" th:errors="*{observacoes}"></span>
+		</div>
+		
         <div class="botoes-formulario">
             <button type="submit" class="btn btn-principal"
                     th:text="${pet.id == null ? 'Cadastrar' : 'Salvar alterações'}">Salvar</button>

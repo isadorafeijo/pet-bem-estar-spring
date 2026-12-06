@@ -28,11 +28,15 @@
 <main class="container">
     <h1 th:text="${pet.nome}">Nome do bicho</h1>
     <p>
-        <strong>Espécie:</strong> <span th:text="${pet.especie}"></span> ·
-        <strong>Porte:</strong> <span th:text="${pet.porte}"></span> ·
+        <strong>Espécie:</strong> <span th:text="${pet.especie}"></span> 
+        <strong>Porte:</strong> <span th:text="${pet.porte}"></span> 
         <strong>Tutor:</strong> <span th:text="${pet.tutor.nome}"></span>
     </p>
 
+	<p th:if="${pet.temObservacoes()}">
+	    <strong>Observações:</strong> <span th:text="${pet.observacoes}"></span>
+	</p>
+	
     <h2>Atendimentos</h2>
 
     <p class="vazio" th:if="${atendimentos.isEmpty()}">Este bicho ainda não tem atendimentos.</p>

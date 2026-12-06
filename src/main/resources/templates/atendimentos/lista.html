@@ -9,7 +9,6 @@
 <body>
 
 <header class="cabecalho">
-
     <a th:href="@{/paginas/tutores}">
         <img th:src="@{/img/logo.jpg}" alt="Pet Bem-Estar" class="logo">
     </a>
@@ -34,9 +33,6 @@
     <div class="mensagens-erro" th:if="${erro}" th:text="${erro}"></div>
 
     <a th:href="@{/paginas/atendimentos/novo}" class="botao">+ Marcar atendimento</a>
-    <a th:href="@{/paginas/tutores}" class="botao">Clientes</a>
-    <a th:href="@{/paginas/pets}" class="botao">Animais</a>
-	<a th:href="@{/paginas/atendimentos/faturamento}" class="botao">Faturamento do mês</a>
 
     <div class="vazio" th:if="${#lists.isEmpty(atendimentos)}">Nenhum atendimento marcado.</div>
 
@@ -54,13 +50,19 @@
         <tbody>
             <tr th:each="a : ${atendimentos}">
                 <td th:text="${#temporals.format(a.dataHora, 'dd/MM/yyyy HH:mm')}"></td>
-                <td th:text="${a.pet.nome}"></td>
+                <td>
+                    <span th:text="${a.pet.nome}"></span>
+                    <span th:if="${a.pet.temObservacoes()}" title="Este bicho tem observações">&#9888;</span>
+                </td>
                 <td th:text="${a.tipoServico}"></td>
                 <td th:text="${'R$ ' + #numbers.formatDecimal(a.valor, 1, 'POINT', 2, 'COMMA')}"></td>
                 <td th:text="${a.situacao}"></td>
                 <td>
                     <div class="acoes">
                         <a th:href="@{/paginas/atendimentos/editar/{id}(id=${a.id})}" class="btn btn-editar">Editar</a>
+                        <a th:if="${a.situacao.name() == 'MARCADO'}"
+                           th:href="@{/paginas/atendimentos/iniciar/{id}(id=${a.id})}"
+                           class="btn btn-principal">Iniciar</a>
                     </div>
                 </td>
             </tr>

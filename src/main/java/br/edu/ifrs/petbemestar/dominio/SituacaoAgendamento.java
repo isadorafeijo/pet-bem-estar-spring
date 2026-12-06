@@ -4,5 +4,6 @@ public enum SituacaoAgendamento {
 	MARCADO,
     REALIZADO,
     DESMARCADO,
-    NAO_COMPARECEU
+    NAO_COMPARECEU, 
+    EM_ATENDIMENTO 
 }

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Bem-Estar - Iniciar atendimento</title>
+    <link rel="stylesheet" th:href="@{/css/petshop.css}">
+</head>
+<body>
+
+<header class="cabecalho">
+    <a th:href="@{/paginas/tutores}">
+        <img th:src="@{/img/logo.jpg}" alt="Pet Bem-Estar" class="logo">
+    </a>
+    <div class="usuario" th:if="${session.usuarioLogado}">
+        Usuário: <span th:text="${session.usuarioLogado.nomeUsuario}">maria</span>
+        <a th:href="@{/sair}">Sair</a>
+    </div>
+</header>
+
+<nav class="menu" th:if="${session.usuarioLogado}">
+    <a th:href="@{/paginas/tutores}" class="botao">Clientes</a>
+    <a th:href="@{/paginas/pets}" class="botao">Animais</a>
+    <a th:href="@{/paginas/atendimentos}" class="botao">Atendimentos</a>
+    <a th:href="@{/paginas/atendimentos/faturamento}" class="botao">Faturamento do mês</a>
+</nav>
+
+<main class="container">
+    <h1>Iniciar atendimento</h1>
+
+    <div class="mensagens-erro" th:if="${erro}" th:text="${erro}"></div>
+
+    <p>
+        <strong>Bicho:</strong> <span th:text="${atendimento.pet.nome}">Thor</span> ·
+        <strong>Tutor:</strong> <span th:text="${atendimento.pet.tutor.nome}">Rosa</span><br>
+        <strong>Serviço:</strong> <span th:text="${atendimento.tipoServico}">BANHO</span> ·
+        <strong>Data e hora:</strong>
+        <span th:text="${#temporals.format(atendimento.dataHora, 'dd/MM/yyyy HH:mm')}">09/12/2026 14:00</span>
+    </p>
+
+    <div class="alerta" th:if="${atendimento.pet.temObservacoes()}">
+        <h2>&#9888; Atenção com <span th:text="${atendimento.pet.nome}">Thor</span></h2>
+        <p th:text="${atendimento.pet.observacoes}">Morde na hora da tosa.</p>
+    </div>
+
+    <p class="vazio" th:unless="${atendimento.pet.temObservacoes()}">Este bicho não tem observações.</p>
+
+    <form th:action="@{/paginas/atendimentos/iniciar/{id}(id=${atendimento.id})}" method="post">
+        <div class="botoes-formulario">
+            <button type="submit" name="confirmouLeitura" value="true" class="btn btn-principal"
+                    th:text="${atendimento.pet.temObservacoes() ? 'Li o alerta e iniciar atendimento' : 'Iniciar atendimento'}">
+                Iniciar atendimento
+            </button>
+            <a th:href="@{/paginas/atendimentos}" class="btn btn-secundario">Voltar</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>
