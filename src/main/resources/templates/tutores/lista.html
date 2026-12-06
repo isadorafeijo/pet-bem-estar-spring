@@ -18,6 +18,13 @@
     </div>
 </header>
 
+<nav class="menu" th:if="${session.usuarioLogado}">
+    <a th:href="@{/paginas/tutores}" class="botao">Clientes</a>
+    <a th:href="@{/paginas/pets}" class="botao">Animais</a>
+    <a th:href="@{/paginas/atendimentos}" class="botao">Atendimentos</a>
+    <a th:href="@{/paginas/atendimentos/faturamento}" class="botao">Faturamento do mês</a>
+</nav>
+
 <main class="container">
     <h1>Clientes</h1>
     <p class="subtitulo">Gerenciamento de clientes</p>

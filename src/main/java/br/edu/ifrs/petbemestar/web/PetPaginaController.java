@@ -14,6 +14,7 @@ import br.edu.ifrs.petbemestar.dominio.Especie;
 import br.edu.ifrs.petbemestar.dominio.Pet;
 import br.edu.ifrs.petbemestar.dominio.Porte;
 import br.edu.ifrs.petbemestar.dominio.Tutor;
+import br.edu.ifrs.petbemestar.service.AtendimentoService;
 import br.edu.ifrs.petbemestar.service.PetService;
 import br.edu.ifrs.petbemestar.service.TutorService;
 import jakarta.validation.Valid;
@@ -24,10 +25,12 @@ public class PetPaginaController {
 
 	private final PetService petService;
 	private final TutorService tutorService;
+	private final AtendimentoService atendimentoService;
 
-	public PetPaginaController(PetService petService, TutorService tutorService) {
+	public PetPaginaController(PetService petService, TutorService tutorService, AtendimentoService atendimentoService) {
 		this.petService = petService;
 		this.tutorService = tutorService;
+		this.atendimentoService = atendimentoService;
 	}
 
 	private void carregarOpcoes(Model model) {
@@ -119,5 +122,16 @@ public class PetPaginaController {
 			atributos.addFlashAttribute("erro", "Não foi possível excluir o animal. Verifique os registros vinculados.");
 		}
 		return "redirect:/paginas/pets";
+	}
+	
+	@GetMapping("/historico/{id}")
+	public String historico(@PathVariable Long id, Model model) {
+		Pet pet = petService.buscarPorId(id);
+		if (pet == null) {
+			return "redirect:/paginas/pets";
+		}
+		model.addAttribute("pet", pet);
+		model.addAttribute("atendimentos", atendimentoService.listarPorPet(id));
+		return "pets/historico";
 	}
 }

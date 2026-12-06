@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Bem-Estar - Faturamento do mês</title>
+    <link rel="stylesheet" th:href="@{/css/petshop.css}">
+</head>
+<body>
+
+<header class="cabecalho">
+	
+    <a th:href="@{/paginas/tutores}">
+        <img th:src="@{/img/logo.jpg}" alt="Pet Bem-Estar" class="logo">
+    </a>
+    <div class="usuario" th:if="${session.usuarioLogado}">
+        Usuário: <span th:text="${session.usuarioLogado.nomeUsuario}">maria</span>
+        <a th:href="@{/sair}">Sair</a>
+    </div>
+</header>
+
+<nav class="menu" th:if="${session.usuarioLogado}">
+    <a th:href="@{/paginas/tutores}" class="botao">Clientes</a>
+    <a th:href="@{/paginas/pets}" class="botao">Animais</a>
+    <a th:href="@{/paginas/atendimentos}" class="botao">Atendimentos</a>
+    <a th:href="@{/paginas/atendimentos/faturamento}" class="botao">Faturamento do mês</a>
+</nav>
+
+<main class="container">
+    <h1>Faturamento do mês</h1>
+    <p class="subtitulo" th:text="${#temporals.format(hoje, 'MMMM ''de'' yyyy')}">dezembro de 2026</p>
+
+    <p class="total" th:text="${'R$ ' + #numbers.formatDecimal(total, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</p>
+
+    <p>
+        <a th:href="@{/paginas/atendimentos}" class="botao">Voltar aos atendimentos</a>
+    </p>
+</main>
+</body>
+</html>

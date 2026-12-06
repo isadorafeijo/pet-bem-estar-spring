@@ -1,5 +1,6 @@
 package br.edu.ifrs.petbemestar.dao;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -56,5 +57,25 @@ public class AtendimentoDAOJPA implements AtendimentoDAO {
 				.setParameter("dataHora", dataHora)
 				.setParameter("desmarcado", SituacaoAgendamento.DESMARCADO)  //aqui ele ignora o desmarcado, assim deixando o horario livre
 				.getResultList();
+	}
+	
+	@Override
+	public List<Atendimento> listarPorPet(Long idPet) { //historico do pet
+		return em.createQuery("SELECT a FROM Atendimento a WHERE a.pet.id = :idPet ORDER BY a.dataHora DESC",
+				Atendimento.class)
+				.setParameter("idPet", idPet)
+				.getResultList();
+	}
+	
+	@Override
+	public BigDecimal somarRealizadosEntre(LocalDateTime inicio, LocalDateTime fim) { //só entra valores depois que atendimeno for REALIZADO
+		return em.createQuery(
+				"SELECT SUM(a.valor) FROM Atendimento a "
+				+ "WHERE a.situacao = :realizado AND a.dataHora >= :inicio AND a.dataHora < :fim",
+				BigDecimal.class)
+				.setParameter("realizado", SituacaoAgendamento.REALIZADO)
+				.setParameter("inicio", inicio)
+				.setParameter("fim", fim)
+				.getSingleResult();
 	}
 }

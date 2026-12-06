@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Bem-Estar - Histórico do bicho</title>
+    <link rel="stylesheet" th:href="@{/css/petshop.css}">
+</head>
+<body>
+
+<header class="cabecalho">
+    <a th:href="@{/paginas/tutores}">
+        <img th:src="@{/img/logo.jpg}" alt="Pet Bem-Estar" class="logo">
+    </a>
+    <div class="usuario" th:if="${session.usuarioLogado}">
+        Usuário: <span th:text="${session.usuarioLogado.nomeUsuario}">maria</span>
+        <a th:href="@{/sair}">Sair</a>
+    </div>
+</header>
+
+<nav class="menu" th:if="${session.usuarioLogado}">
+    <a th:href="@{/paginas/tutores}" class="botao">Clientes</a>
+    <a th:href="@{/paginas/pets}" class="botao">Animais</a>
+    <a th:href="@{/paginas/atendimentos}" class="botao">Atendimentos</a>
+    <a th:href="@{/paginas/atendimentos/faturamento}" class="botao">Faturamento do mês</a>
+</nav>
+
+<main class="container">
+    <h1 th:text="${pet.nome}">Nome do bicho</h1>
+    <p>
+        <strong>Espécie:</strong> <span th:text="${pet.especie}"></span> ·
+        <strong>Porte:</strong> <span th:text="${pet.porte}"></span> ·
+        <strong>Tutor:</strong> <span th:text="${pet.tutor.nome}"></span>
+    </p>
+
+    <h2>Atendimentos</h2>
+
+    <p class="vazio" th:if="${atendimentos.isEmpty()}">Este bicho ainda não tem atendimentos.</p>
+
+    <table th:if="${!atendimentos.isEmpty()}">
+        <thead>
+            <tr>
+                <th>Data e hora</th>
+                <th>Serviço</th>
+                <th>Valor</th>
+                <th>Situação</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="a : ${atendimentos}">
+                <td th:text="${#temporals.format(a.dataHora, 'dd/MM/yyyy HH:mm')}"></td>
+                <td th:text="${a.tipoServico}"></td>
+                <td th:text="${'R$ ' + #numbers.formatDecimal(a.valor, 1, 'POINT', 2, 'COMMA')}"></td>
+                <td th:text="${a.situacao}"></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>
+        <a th:href="@{/paginas/pets}" class="botao">Voltar</a>
+    </p>
+</main>
+</body>
+</html>

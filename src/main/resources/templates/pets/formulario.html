@@ -9,6 +9,7 @@
 <body>
 
 <header class="cabecalho">
+
     <a th:href="@{/paginas/tutores}">
         <img th:src="@{/img/logo.jpg}" alt="Pet Bem-Estar" class="logo">
     </a>
@@ -17,6 +18,13 @@
         <a th:href="@{/sair}">Sair</a>
     </div>
 </header>
+
+<nav class="menu" th:if="${session.usuarioLogado}">
+    <a th:href="@{/paginas/tutores}" class="botao">Clientes</a>
+    <a th:href="@{/paginas/pets}" class="botao">Animais</a>
+    <a th:href="@{/paginas/atendimentos}" class="botao">Atendimentos</a>
+    <a th:href="@{/paginas/atendimentos/faturamento}" class="botao">Faturamento do mês</a>
+</nav>
 
 <main class="container">
     <h1 th:text="${pet.id == null ? 'Cadastrar Animal' : 'Editar Animal'}">Cadastro de Animal</h1>

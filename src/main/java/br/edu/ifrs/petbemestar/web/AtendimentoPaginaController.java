@@ -1,5 +1,7 @@
 package br.edu.ifrs.petbemestar.web;
 
+import java.time.LocalDate;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -115,5 +117,12 @@ public class AtendimentoPaginaController {
 			carregarOpcoes(model);
 			return "atendimentos/formulario";
 		}
+	}
+	
+	@GetMapping("/faturamento")
+	public String faturamento(Model model) {
+		model.addAttribute("total", service.faturamentoDoMes());
+		model.addAttribute("hoje", LocalDate.now());
+		return "atendimentos/faturamento";
 	}
 }
